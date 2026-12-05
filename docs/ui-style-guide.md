@@ -174,6 +174,9 @@ fields, faint vertical rules connect repeated clauses, and verbs/connectors use 
   zero balance, and keep the full-plan control available beneath it.
 - Promise: the first band reads `[debtor] should pay [creditor] [amount]`; a linked `for` reason band
   completes the sentence.
+- Group credit: one band reads searchable `[receiver] received` followed by
+  `[amount] in group credit`. Do not lead with explanatory text. Follow it with the same split
+  block as an expense, introduced by `This credit should be shared by`, then the preview.
 - Public calculator: use `[member] paid [amount]` connected payer bands followed by a separate
   equal, ratio, or custom liability section. Payer names are plain text inputs, not member
   dropdowns. Keep Add payer continuously available. Render liability members as compact flat rows,

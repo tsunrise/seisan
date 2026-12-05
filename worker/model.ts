@@ -83,6 +83,12 @@ const examplePromiseDescription = {
   amount: 3_100,
   reason: "Museum tickets",
 };
+const exampleGroupCreditDescription = {
+  type: "group_credit",
+  receiverMemberId: 2,
+  amount: 1_201,
+  shares: { "1": 600, "2": 601 },
+};
 const exampleRevertDescription = { type: "revert", id: 1 };
 const exampleRecords = [
   {
@@ -487,6 +493,7 @@ const ProjectPutRecordRequest = z
         description: exampleMultiTransferDescription,
       },
       { delta: { "1": -3_100, "2": 3_100 }, description: examplePromiseDescription },
+      { delta: { "1": -600, "2": 600 }, description: exampleGroupCreditDescription },
     ],
   });
 const ProjectAppendRecordRequest = ProjectPutRecordRequest.extend({
@@ -506,6 +513,7 @@ const ProjectAppendRecordRequest = ProjectPutRecordRequest.extend({
         settle: true,
       },
       { delta: { "1": -3_100, "2": 3_100 }, description: examplePromiseDescription },
+      { delta: { "1": -600, "2": 600 }, description: exampleGroupCreditDescription },
     ],
   });
 
@@ -541,7 +549,7 @@ export const OpenApiSpecOptions = {
       {
         name: "Project Records",
         description:
-          "Create, read, replace, and tombstone expense, transfer, and promise records; legacy revert records remain readable.",
+          "Create, read, replace, and tombstone expense, transfer, promise, and group credit records. Legacy revert records remain readable.",
       },
     ],
   },

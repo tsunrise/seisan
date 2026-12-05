@@ -308,7 +308,7 @@ const FAQS: ReadonlyArray<{ question: string; answer: ReactNode }> = [
         >
           source code
         </Box>{" "}
-        is available on GitHub under the MIT License. 
+        is available on GitHub under the MIT License.
       </>
     ),
   },

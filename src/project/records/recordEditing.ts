@@ -40,6 +40,11 @@ export function recordReferencesDeletedMember(
   } else if (description.type === "promise") {
     referencedMemberIds.add(description.debtorMemberId);
     referencedMemberIds.add(description.creditorMemberId);
+  } else if (description.type === "group_credit") {
+    referencedMemberIds.add(description.receiverMemberId);
+    for (const memberId of Object.keys(description.shares)) {
+      referencedMemberIds.add(Number(memberId));
+    }
   }
 
   return [...referencedMemberIds].some((memberId) => deletedMemberIds.has(memberId));

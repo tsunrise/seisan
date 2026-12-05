@@ -1434,9 +1434,14 @@ export class ProjectStore extends DurableObject<Env> {
           referencedMemberIds.add(destination.id);
         }
       }
-    } else {
+    } else if (description.type === "promise") {
       referencedMemberIds.add(description.debtorMemberId);
       referencedMemberIds.add(description.creditorMemberId);
+    } else {
+      referencedMemberIds.add(description.receiverMemberId);
+      for (const memberId of MoneyByMemberIdUtils.members(description.shares)) {
+        referencedMemberIds.add(Number(memberId));
+      }
     }
 
     const activeMemberIds = this.getActiveMemberIds();
@@ -1582,6 +1587,12 @@ export class ProjectStore extends DurableObject<Env> {
           ? [description.amount]
           : description.dests.map((destination) => destination.amount);
       return amounts.every((amount) => policy.allowsMoneyAmount(amount))
+        ? null
+        : "money_limit_exceeded";
+    }
+    if (description.type === "group_credit") {
+      return policy.allowsMoneyAmount(description.amount) &&
+        policy.allowsMoneyMap(description.shares)
         ? null
         : "money_limit_exceeded";
     }
@@ -2070,6 +2081,15 @@ export class ProjectStore extends DurableObject<Env> {
       return MoneyByMemberIdUtils.normalize(delta);
     }
 
+    if (description.type === "group_credit") {
+      const delta: MoneyByMemberId = {};
+      for (const [memberId, share] of MoneyByMemberIdUtils.entries(description.shares)) {
+        MoneyByMemberIdUtils.add(delta, memberId, -share);
+      }
+      MoneyByMemberIdUtils.add(delta, description.receiverMemberId, description.amount);
+      return MoneyByMemberIdUtils.normalize(delta);
+    }
+
     if (description.debtorMemberId === description.creditorMemberId || description.amount <= 0) {
       return null;
     }
@@ -2086,6 +2106,10 @@ export class ProjectStore extends DurableObject<Env> {
       const { reason, ...promise } = description;
       const normalizedReason = reason?.trim();
       return normalizedReason ? { ...promise, reason: normalizedReason } : promise;
+    }
+
+    if (description.type === "group_credit") {
+      return { ...description, shares: MoneyByMemberIdUtils.normalize(description.shares) };
     }
 
     if (description.type !== "expense") {

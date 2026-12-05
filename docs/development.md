@@ -67,7 +67,16 @@ Use `--env=dev` for `https://dev.seisan.waga.me` or `--env=production` for `http
 
 Category classification uses the Workers AI `AI` binding; feature-specific model details live in `docs/category-classification.md`.
 
-Local dev uses `remote: true` for the Workers AI binding, so the Worker still runs locally while model calls use Cloudflare remote resources. Durable Object state remains local in `.wrangler/state` unless its binding is explicitly made remote. Workers AI always uses remote Cloudflare resources, including during local development and Worker tests when the real `AI` binding is invoked.
+`pnpm run dev` disables remote bindings, so it starts without Cloudflare credentials. Durable Objects and KV use local state in `.wrangler/state`. Live AI category suggestions are unavailable in this mode because Workers AI has no local simulator.
+
+To use live AI category suggestions, authenticate with Cloudflare and opt in when starting the dev server.
+
+```sh
+pnpm exec wrangler login
+SEISAN_REMOTE_BINDINGS=1 pnpm run dev
+```
+
+The Worker, Durable Objects, and KV still run locally. Calls through the `AI` binding use Cloudflare because `wrangler.jsonc` marks it `remote: true`.
 
 ## Local Dev Server For Live API Probes
 
@@ -120,13 +129,7 @@ If cleanup fails, do not continue silently. Report the exact backup path and cur
 
 ### Remote Bindings
 
-Some bindings are not locally simulated. Use local development with remote bindings, not Vite `--remote`:
-
-- `pnpm run dev -- --remote` is not the right tool for this Vite app.
-- `wrangler dev --remote` is legacy full-remote development and is not supported by the Cloudflare Vite plugin.
-- With `remote: true`, the Worker still executes locally; unmarked bindings such as Durable Objects, KV, and Cache API still use local `.wrangler/state`.
-
-If an endpoint backed by a remote binding returns `500`, check the dev server logs. This message means the binding is not configured for remote local dev:
+If an endpoint backed by a remote binding returns `500`, check the dev server logs for this message and restart with `SEISAN_REMOTE_BINDINGS=1 pnpm run dev`.
 
 ```text
 Binding <BINDING_NAME> needs to be run remotely

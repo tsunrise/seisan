@@ -7,8 +7,13 @@ import { ledgerColors } from "../../theme";
 import type { SplitMode } from "../../types";
 import { MemberSplitRow } from "./MemberSplitRow";
 
-/** "This expense should be paid by" block: split-mode toggle plus one row per active member. */
+/**
+ * Split block introduced by `heading`, such as "This expense should be paid by": split-mode toggle
+ * plus one row per active member. Shared by the expense and group credit composers.
+ */
 export function ExpenseSplitSection({
+  heading,
+  credit = false,
   members,
   splitMode,
   selectedIds,
@@ -20,6 +25,9 @@ export function ExpenseSplitSection({
   onRatio,
   onCustomAmount,
 }: {
+  heading: string;
+  /** Show split amounts as credits that lower each member's balance instead of liabilities. */
+  credit?: boolean;
   members: api.ProjectMemberFull[];
   splitMode: SplitMode;
   selectedIds: number[];
@@ -33,7 +41,7 @@ export function ExpenseSplitSection({
 }) {
   return (
     <Stack spacing={1}>
-      <LinkedBlockVerb>This expense should be paid by</LinkedBlockVerb>
+      <LinkedBlockVerb>{heading}</LinkedBlockVerb>
       <LinkedBlockList>
         <Stack key="sharing" spacing={1.25}>
           <ToggleButtonGroup
@@ -72,7 +80,7 @@ export function ExpenseSplitSection({
                     ? (ratios[member.id] ?? String(memberSize(member)))
                     : (customAmounts[member.id] ?? "")
                 }
-                amount={liability[String(member.id)] ?? 0}
+                amount={(credit ? -1 : 1) * (liability[String(member.id)] ?? 0) || 0}
                 onSelected={(selected) => onSelected(member.id, selected)}
                 onValue={(value) =>
                   splitMode === "ratio"

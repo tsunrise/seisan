@@ -1,5 +1,6 @@
 import type * as api from "../../api";
 import { ExpenseComposer } from "./ExpenseComposer";
+import { GroupCreditComposer } from "./GroupCreditComposer";
 import { PromiseComposer } from "./PromiseComposer";
 import { TransferComposer } from "./TransferComposer";
 import type { TransferPrefill } from "./transferForm";
@@ -50,6 +51,15 @@ export function RecordComposer({
           {...props}
           initialDescription={
             initialDescription?.type === "promise" ? initialDescription : undefined
+          }
+        />
+      );
+    case "group_credit":
+      return (
+        <GroupCreditComposer
+          {...props}
+          initialDescription={
+            initialDescription?.type === "group_credit" ? initialDescription : undefined
           }
         />
       );

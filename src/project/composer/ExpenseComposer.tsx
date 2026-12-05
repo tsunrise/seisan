@@ -258,6 +258,7 @@ export function ExpenseComposer({
           ))}
         </LinkedBlockList>
         <ExpenseSplitSection
+          heading="This expense should be paid by"
           members={members}
           splitMode={splitMode}
           selectedIds={selectedIds}

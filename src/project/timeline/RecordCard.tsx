@@ -185,7 +185,7 @@ export function RecordCard({
   );
 }
 
-/** Expenses use their category icon; transfers and promises use fixed record-type icons. */
+/** Expenses use their category icon. Other records use fixed record-type icons. */
 function recordMarkerIcon(
   record: api.ProjectRecord,
   categoryIcon: IconName | undefined,
@@ -195,6 +195,9 @@ function recordMarkerIcon(
   }
   if (record.description.type === "transfer") {
     return isMultiRecipientTransfer(record.description) ? "transfer-multiple" : "transfer";
+  }
+  if (record.description.type === "group_credit") {
+    return "finance";
   }
   return "promise";
 }

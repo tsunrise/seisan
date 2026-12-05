@@ -331,6 +331,8 @@ For remote admin requests, and for every dev request, the client runs `cloudflar
 
 ## Local Testing
 
+For live category suggestions in the standard dev server, use `SEISAN_REMOTE_BINDINGS=1 pnpm run dev` after authenticating with Wrangler. The experiment server above enables the remote `AI` binding by default.
+
 For live local API probes, follow `docs/development.md` for clean `.wrangler/state` backup and restore.
 
 Worker tests replace the `AI` binding with a fake that returns clef-flash-shaped answers, so they do

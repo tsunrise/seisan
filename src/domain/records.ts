@@ -31,6 +31,9 @@ export function recordTitle(record: ProjectRecord, members: ProjectMember[]): st
   if (description.type === "promise") {
     return promiseCardTitle(description, members);
   }
+  if (description.type === "group_credit") {
+    return `Received ${formatCents(description.amount)} in group credit`;
+  }
   if (description.type === "deleted") {
     return "Post deleted";
   }
@@ -58,6 +61,11 @@ export function recordDetailTitle(record: ProjectRecord, members: ProjectMember[
   if (description.type === "promise") {
     return promiseTitle(description, members);
   }
+  if (description.type === "group_credit") {
+    return `${memberName(members, description.receiverMemberId)} received ${formatCents(
+      description.amount,
+    )} in group credit`;
+  }
 
   return recordTitle(record, members);
 }
@@ -82,6 +90,15 @@ export function deriveDelta(description: RecordDescription): MoneyByMemberId {
       [description.debtorMemberId]: description.amount,
       [description.creditorMemberId]: -description.amount,
     });
+  }
+  if (description.type === "group_credit") {
+    const delta: MoneyByMemberId = {};
+    for (const [memberId, share] of Object.entries(description.shares)) {
+      delta[memberId] = -share;
+    }
+    const receiverId = String(description.receiverMemberId);
+    delta[receiverId] = (delta[receiverId] ?? 0) + description.amount;
+    return normalizeMoneyMap(delta);
   }
   if (description.type === "revert" || description.type === "deleted") {
     return {};

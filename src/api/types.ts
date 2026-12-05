@@ -43,6 +43,12 @@ export type RecordDescription =
       reason?: string;
     }
   | {
+      type: "group_credit";
+      receiverMemberId: number;
+      amount: number;
+      shares: MoneyByMemberId;
+    }
+  | {
       type: "revert";
       id: number;
     }

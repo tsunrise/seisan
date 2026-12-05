@@ -1003,7 +1003,7 @@ projectApp.put(
     tags: ["Project Records"],
     summary: "Replace a project record",
     description:
-      "Fully replaces a live expense, transfer, or promise record while preserving its creation identity. The supplied delta must match the server-derived effect and sum to zero.",
+      "Fully replaces a live expense, transfer, promise, or group credit record while preserving its creation identity. The supplied delta must match the server-derived effect and sum to zero.",
     security: OpenApiSecurity.ApiKeyBearer,
     parameters: [OpenApiParameters.ProjectId, OpenApiParameters.RecordId],
     requestBody: OpenApiRequests.ProjectPutRecord,
@@ -1100,7 +1100,7 @@ projectApp.post(
     tags: ["Project Records"],
     summary: "Append a record to a project",
     description:
-      "Creates an expense, transfer, or promise record. The supplied cent-denominated delta must match the server-derived effect and sum to zero. A transfer may set settle=true to best-effort advance an already-viewed settlement plan when the caller confirms their complete cached sender batch; the flag is not persisted in the record.",
+      "Creates an expense, transfer, promise, or group credit record. The supplied cent-denominated delta must match the server-derived effect and sum to zero. A transfer may set settle=true to best-effort advance an already-viewed settlement plan when the caller confirms their complete cached sender batch; the flag is not persisted in the record.",
     security: OpenApiSecurity.ApiKeyBearer,
     parameters: [OpenApiParameters.ProjectId],
     requestBody: OpenApiRequests.ProjectAppendRecord,

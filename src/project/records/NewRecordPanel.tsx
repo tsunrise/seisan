@@ -1,3 +1,4 @@
+import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import BalanceOutlinedIcon from "@mui/icons-material/BalanceOutlined";
 import HandshakeIcon from "@mui/icons-material/Handshake";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
@@ -104,6 +105,12 @@ export function NewRecordPanel({
           title="Promise"
           description="Record money one member should pay another."
           onClick={() => setKind("promise")}
+        />
+        <RecordTypeButton
+          icon={<AccountBalanceOutlinedIcon />}
+          title="Group credit"
+          description="Share a credit equally across all active members."
+          onClick={() => setKind("group_credit")}
         />
         <RecordTypeButton
           icon={<BalanceOutlinedIcon />}

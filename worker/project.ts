@@ -444,6 +444,42 @@ export const PromiseDescription = z
   });
 export type PromiseDescription = z.infer<typeof PromiseDescription>;
 
+export const GroupCreditDescription = z
+  .object({
+    type: z.literal("group_credit").meta({ description: "Group credit record discriminator." }),
+    receiverMemberId: MemberId.meta({
+      description: "Active member ID whose balance increases by the full credit amount.",
+      examples: [2],
+    }),
+    amount: Cents.positive().meta({
+      description: "Credit amount in integer cents.",
+      examples: [1_201],
+    }),
+    shares: NonNegativeMoneyByMemberId.meta({
+      description:
+        "Each active member's share of the credit in integer cents. Shares must sum to amount.",
+      examples: [{ "1": 600, "2": 601 }],
+    }),
+  })
+  .strict()
+  .superRefine((description, context) => {
+    if (MoneyByMemberIdUtils.sum(description.shares) !== description.amount) {
+      context.addIssue({
+        code: "custom",
+        message: "Share total must equal the credit amount.",
+        path: ["shares"],
+      });
+    }
+  })
+  .meta({
+    description:
+      "Money one member received for the group. Each sharing member's balance decreases by their share, and the receiver's balance increases by the full amount.",
+    examples: [
+      { type: "group_credit", receiverMemberId: 2, amount: 1_201, shares: { "1": 600, "2": 601 } },
+    ],
+  });
+export type GroupCreditDescription = z.infer<typeof GroupCreditDescription>;
+
 export const RevertDescription = z
   .object({
     type: z.literal("revert").meta({ description: "Revert record discriminator." }),
@@ -472,9 +508,9 @@ export const DeletedDescription = z
 export type DeletedDescription = z.infer<typeof DeletedDescription>;
 
 export const WritableRecordDescription = z
-  .union([ExpenseDescription, TransferDescription, PromiseDescription])
+  .union([ExpenseDescription, TransferDescription, PromiseDescription, GroupCreditDescription])
   .meta({
-    description: "Writable details for an expense, transfer, or promise record.",
+    description: "Writable details for an expense, transfer, promise, or group credit record.",
     examples: [
       {
         type: "expense",
@@ -490,6 +526,7 @@ export const WritableRecordDescription = z
         amount: 3_100,
         reason: "Museum tickets",
       },
+      { type: "group_credit", receiverMemberId: 2, amount: 1_201, shares: { "1": 600, "2": 601 } },
     ],
   });
 export type WritableRecordDescription = z.infer<typeof WritableRecordDescription>;
@@ -499,12 +536,13 @@ export const RecordDescription = z
     ExpenseDescription,
     TransferDescription,
     PromiseDescription,
+    GroupCreditDescription,
     RevertDescription,
     DeletedDescription,
   ])
   .meta({
     description:
-      "Details for an expense, transfer, promise, deprecated legacy revert, or deleted record.",
+      "Details for an expense, transfer, promise, group credit, deprecated legacy revert, or deleted record.",
   });
 export type RecordDescription = z.infer<typeof RecordDescription>;
 

@@ -2642,6 +2642,85 @@ describe("project routes", () => {
     expect(await deleteBob.json()).toEqual({ error: "nonzero_balance" });
   });
 
+  it("posts, replaces, and reverses a group credit with explicit member shares", async () => {
+    const { env: testEnv } = makeEnv();
+    const project = await createProject(testEnv);
+    const bob = await createMember(testEnv, project.id, "Bob");
+    const carol = await createMember(testEnv, project.id, "Carol");
+    const deletedMember = await createMember(testEnv, project.id, "Former member");
+    const headers = await authHeaders();
+    const projectPath = `/project/${project.id}`;
+    const recordPath = `${projectPath}/record`;
+
+    const removed = await dispatch(`${projectPath}/members/${deletedMember.id}`, testEnv, {
+      method: "DELETE",
+      headers,
+    });
+    expect(removed.status).toBe(204);
+
+    // Carol represents two people, so an equal-by-size split gives her twice the share.
+    const description = {
+      type: "group_credit",
+      receiverMemberId: bob.id,
+      amount: 1_001,
+      shares: { "1": 251, [bob.id]: 250, [carol.id]: 500 },
+    };
+    const delta = { "1": -251, [bob.id]: 751, [carol.id]: -500 };
+    for (const invalid of [
+      { description, delta: { "1": -251, [bob.id]: 752, [carol.id]: -501 } },
+      { description: { ...description, shares: { "1": 501, [bob.id]: 500 } }, delta },
+      {
+        description: { ...description, shares: { "1": 501, [deletedMember.id]: 500 } },
+        delta: { "1": -501, [bob.id]: 1_001, [deletedMember.id]: -500 },
+      },
+      { description: { ...description, receiverMemberId: deletedMember.id }, delta },
+      { description: { ...description, amount: 0, shares: {} }, delta: {} },
+    ]) {
+      const response = await dispatch(recordPath, testEnv, jsonBody("POST", invalid, headers));
+      expect(response.status).toBe(400);
+    }
+    expect(await getProject(testEnv, project.id)).toMatchObject({ balance: {}, records: [] });
+
+    const posted = await dispatch(
+      recordPath,
+      testEnv,
+      jsonBody("POST", { description, delta }, headers),
+    );
+    expect(posted.status).toBe(201);
+    const { id } = (await posted.json()) as { id: number };
+    expect(await getProject(testEnv, project.id)).toMatchObject({
+      balance: delta,
+      records: [{ id, description, delta }],
+    });
+
+    const updatedDescription = {
+      type: "group_credit",
+      receiverMemberId: carol.id,
+      amount: 1_000,
+      shares: { [bob.id]: 400, [carol.id]: 600 },
+    };
+    const updatedDelta = { [bob.id]: -400, [carol.id]: 400 };
+    const updated = await dispatch(
+      `${recordPath}/${id}`,
+      testEnv,
+      jsonBody("PUT", { description: updatedDescription, delta: updatedDelta }, headers),
+    );
+    expect(updated.status).toBe(200);
+    expect(await updated.json()).toMatchObject({
+      id,
+      description: updatedDescription,
+      delta: updatedDelta,
+    });
+    expect((await getProject(testEnv, project.id)).balance).toEqual(updatedDelta);
+
+    const deleted = await dispatch(`${recordPath}/${id}`, testEnv, { method: "DELETE", headers });
+    expect(deleted.status).toBe(204);
+    expect(await getProject(testEnv, project.id)).toMatchObject({
+      balance: {},
+      records: [{ id, description: { type: "deleted" }, delta: {} }],
+    });
+  });
+
   it("replaces and tombstones records while keeping balances exact", async () => {
     const { env: testEnv } = makeEnv();
     const project = await createProject(testEnv, { ownerMemberName: "Alice" });

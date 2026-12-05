@@ -9,6 +9,7 @@ export const recordComposerNouns: Record<RecordComposerKind, string> = {
   expense: "group spend",
   transfer: "transfer",
   promise: "promise",
+  group_credit: "group credit",
 };
 
 export interface RecordComposerSubmission {
@@ -16,7 +17,7 @@ export interface RecordComposerSubmission {
   delta: api.MoneyByMemberId;
 }
 
-/** Props shared by the expense, transfer, and promise composers for both posting and editing. */
+/** Props shared by record composers for both posting and editing. */
 export interface RecordComposerProps<Kind extends RecordComposerKind> {
   project: api.Project;
   currentMember: api.ProjectMember;

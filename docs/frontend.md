@@ -34,7 +34,7 @@ Project subfolders:
 - `layout/`: header, wide-desktop rail, mobile CTA, and desktop placeholder.
 - `timeline/`: timeline rendering, record rows, day grouping, layout constants, and scroll behavior.
 - `records/`: record detail, new-record chooser, edit panel, and record-editing rules.
-- `composer/`: expense, transfer, and promise composers, the `RecordComposer` switch, and their pure
+- `composer/`: expense, transfer, promise, and group credit composers, the `RecordComposer` switch, and their pure
   form helpers.
 - `settings/`, `settlement/`, `join/`: the corresponding project panels.
 
@@ -121,14 +121,14 @@ Rules:
   Revert action and source records are no longer struck through or annotated as reverted.
 - Deleted records remain visible as compact history events at their original creation position.
   Their detail view shows original creation and deletion audit metadata but no money tables.
-- Active linked members can edit live expense, transfer, and promise records from record detail.
+- Active linked members can edit live expense, transfer, promise, and group credit records from record detail.
   Editing keeps the record type fixed and reuses the new-record composers with prefilled values;
   records that reference deleted members remain read-only. Confirmed deletion lives on the edit
   panel and returns to the readable tombstone detail.
 - Keep hover states subtle and consistent with the row tone.
 - Project pages load the public category list once and share it with the expense composer and
   timeline. Missing category metadata renders as `Others` with the default expense icon.
-- Expense markers use category icons; transfer and promise markers use their hardcoded record-type
+- Expense markers use category icons. Transfer, promise, and group credit markers use fixed record-type
   icons. Expense rows show the resolved category name directly below the record title.
 - Transfer readers support both legacy single-recipient records and multi-recipient records. A
   single-recipient summary remains `Transferred <member> <amount>`; a multi-recipient summary is
@@ -141,7 +141,7 @@ Rules:
   with `[from] paid`, each band contains `[to] [amount]`, and an `and` connector introduces every
   additional recipient. Allow only one unfinished recipient row at a time. Show the aggregate sent
   amount alongside the delta preview.
-- Expense, transfer, and promise composers share the linked-block surface, connector, and secondary
+- Record composers share the linked-block surface, connector, and secondary
   verb primitives from `src/components/LinkedBlockForm.tsx` while retaining type-specific fields and
   validation.
 - The expense composer supports repeatable unique payer/amount rows using the grammar

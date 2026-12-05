@@ -1,6 +1,6 @@
 # Seisan Privacy Policy
 
-**Last updated:** October 7, 2026
+**Last updated:** December 5, 2026
 
 Seisan is a small open-source service for splitting shared expenses. It is run by one person, operating as tsunrise, in the United States. This page explains what information Seisan handles, why, and who can see it.
 
@@ -19,7 +19,7 @@ Questions or requests: [me@tomshen.io](mailto:me@tomshen.io).
 
 **Account.** Your email address, used to send login codes and to identify you. Seisan stores hashed login codes, session information, and, if you create API keys, each key's label, dates, and a hash of the key. The full API key is shown only once.
 
-**Projects.** Whatever you and other members put into a shared project: project and member names, linked emails, allowed emails, payment instructions, how many people a member represents, and expense, transfer, and promise records with their amounts and descriptions. Please don't put sensitive information, such as bank logins or ID numbers, into free-text fields.
+**Projects.** Whatever you and other members put into a shared project: project and member names, linked emails, allowed emails, payment instructions, how many people a member represents, and expense, transfer, promise, and group credit records with their amounts and descriptions. Please don't put sensitive information, such as bank logins or ID numbers, into free-text fields.
 
 **Category suggestions.** When a signed-in user types an expense name in the Seisan website, it is sent to Cloudflare Workers AI to suggest a category. Suggestions are only available in a browser that has passed Cloudflare's bot checks, not through the API. The suggestion can always be changed, and only the category you post is saved.
 

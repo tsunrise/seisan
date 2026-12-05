@@ -2,7 +2,7 @@
 
 Seisan is a tool for splitting shared expenses, hosted on Cloudflare Workers. Think about popular tools like Splitwise, but open source.
 
-You can use it at [seisan.waga.me](https://seisan.waga.me). 
+You can use it at [seisan.waga.me](https://seisan.waga.me).
 
 ## Development
 
@@ -16,7 +16,7 @@ pnpm test
 pnpm run build
 ```
 
-Copy `.dev.vars.example` to `.dev.vars` for local development secrets and local-only login settings. Local development needs no Cloudflare setup beyond a `wrangler login` for the remote Workers AI binding.
+Copy `.dev.vars.example` to `.dev.vars` for local development secrets. `pnpm run dev` starts without a Cloudflare account. For live AI category suggestions, run `pnpm exec wrangler login` and then `SEISAN_REMOTE_BINDINGS=1 pnpm run dev`. See [Development Workflow](docs/development.md#cloudflare-resources).
 
 ## Structure
 

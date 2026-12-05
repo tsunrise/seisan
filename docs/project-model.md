@@ -40,7 +40,7 @@ Use this before changing project, member, record, ACL, or balance behavior.
   replaced, or deleted through `/api/project/:id/record/:recordId`.
 - Any active linked project member may replace or delete any live record. Replacement preserves the
   original author and creation time while recording the latest editor and edit time. Replacement
-  cannot change the record's expense, transfer, or promise type.
+  keeps the original record type.
 - Replacement applies the difference between the new and stored deltas to balances. Deletion
   applies the inverse stored delta before replacing the description and delta with an internal
   `deleted` tombstone. The existing update audit fields record the deleting member and time, and
