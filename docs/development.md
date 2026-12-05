@@ -1,146 +1,44 @@
-# Development Workflow
+# Development
 
-Use `pnpm`.
+Use `pnpm`. Commands are in `package.json`.
 
-## Commands
+## Browser Verification
 
-- `pnpm run dev`: start local Vite/Cloudflare dev server.
-- `pnpm run build`: production build.
-- `pnpm test`: Worker-runtime Vitest tests.
-- `pnpm run lint`: ESLint.
-- `pnpm run format`: Prettier write.
-- `pnpm run format:check`: Prettier check.
-- `pnpm run typecheck`: all typechecks.
-- `pnpm run typecheck:frontend`: React app only.
-- `pnpm run typecheck:worker`: Worker production code only.
-- `pnpm run typecheck:test`: Worker tests only.
-- `pnpm run typecheck:node`: Node scripts/config only.
-- `pnpm run cf-typegen`: regenerate `worker-configuration.d.ts` after binding/config changes.
-- `pnpm run api`: run the Node CLI API client.
-- `pnpm run openapi:generate`: regenerate `public/openapi.json`.
-- `pnpm run openapi:check`: verify `public/openapi.json` is current.
-- `pnpm run preview`: build, then start Vite preview.
-- `pnpm run deploy`: build, then deploy with Wrangler.
+Verify in a browser when changing visible layout, responsive behavior, scrolling, or user flows, not
+for every small cleanup.
 
-For small changes, run the narrowest relevant typecheck plus tests that cover the changed behavior.
-
-Before broader handoff, prefer:
-
-```sh
-pnpm run format:check
-pnpm run typecheck
-pnpm run lint
-pnpm test
-pnpm run build
-```
-
-`pnpm run build` intentionally emits no production source maps because `vite.config.ts` sets `build.sourcemap = false`.
-
-In the sandbox, Wrangler may print a log-write warning for `~/Library/Preferences/.wrangler/logs`. If the command exits successfully and Vite completes, report the warning but do not treat it as a build failure by itself.
+- Use the in-app Browser plugin (`[@Browser](plugin://browser@openai-bundled)`) rather than
+  standalone Playwright.
+- Take screenshots and inspect them visually. Do not rely only on DOM geometry or computed styles.
+- For timeline pagination or scroll changes, check initial latest-record position, loading older
+  records without jumps, detail navigation and back, and mobile CTA clearance.
 
 ## Local Configuration
 
-- Copy `.dev.vars.example` to `.dev.vars` for local development.
-- Do not commit `.dev.vars`.
-- `AUTH_SECRET` and `TURNSTILE_SECRET_KEY` are secrets.
-- `LOGIN_EMAIL_FROM` is a non-secret environment variable in `wrangler.jsonc`.
-- The default local environment in `wrangler.jsonc` sets `LOCAL_DEV_LOGIN_CODE` to `123456`; use that code for localhost browser and live API login checks without adding it to `.dev.vars`. Deployed and test environments set this binding to an empty string.
-- Local fixed-code login must only work for localhost-style requests.
-- Every login attempt, including local fixed-code login, validates the recipient domain through
-  Cloudflare DNS over HTTPS. Local development therefore needs outbound access to
-  `https://cloudflare-dns.com/dns-query` even though fixed-code login does not send email.
-- Login registration is not email-allowlisted. A syntactically valid email may request a code when
-  its domain advertises an MX record or qualifies for SMTP's A/AAAA fallback, unless it matches the
-  published blocked-email regex policy documented in `docs/auth.md`. Administrators may attach a
-  single-line user-facing reason to each rule; the login UI appends it to the generic
-  unsupported-email message.
+- Copy `.dev.vars.example` to `.dev.vars`; never commit it.
+- The local environment in `wrangler.jsonc` sets `LOCAL_DEV_LOGIN_CODE` to `123456` for localhost
+  login. Login still validates email domains through Cloudflare DNS over HTTPS, so local dev needs
+  outbound access to `cloudflare-dns.com`.
 
-## CLI API Client
+## CLI Against Deployed Environments
 
-Run the CLI client with `pnpm run api -- <command>`. It targets `http://localhost:5173` by default.
-
-Authenticated commands use bearer API keys instead of browser login sessions. Set `SEISAN_API_KEY`, or enter an API key at the hidden stdin prompt when no key is available. A prompted key is saved per target environment in macOS Keychain when available, with a mode-`0600` file under the user's config directory as the fallback and as the storage mechanism on other platforms. `SEISAN_API_KEY` overrides a saved key. Run `pnpm run api -- --env=<env> logout` to remove the saved key for an environment; this does not unset `SEISAN_API_KEY` or call the browser-session `/api/logout` route.
-
-Use `--env=dev` for `https://dev.seisan.waga.me` or `--env=production` for `https://seisan.waga.me`. All dev requests and remote admin requests run `cloudflared access token -app=<request-url>` automatically and send the result as `cf-access-token`. The concrete request URL matters because separate Access applications can protect normal dev and admin paths with different audiences. Cloudflare Access validates the token and, on admin paths, forwards `Cf-Access-Jwt-Assertion` to the Worker for explicit Access JWT validation. If `cloudflared` has no cached login for an application, run `cloudflared access login <concrete-request-url>` first. Localhost admin requests rely on the Worker's local admin bypass and do not require an Access token. Feature-specific commands are documented with their feature docs.
-
-## Cloudflare Resources
-
-Category classification uses the Workers AI `AI` binding; feature-specific model details live in `docs/category-classification.md`.
-
-`pnpm run dev` disables remote bindings, so it starts without Cloudflare credentials. Durable Objects and KV use local state in `.wrangler/state`. Live AI category suggestions are unavailable in this mode because Workers AI has no local simulator.
-
-To use live AI category suggestions, authenticate with Cloudflare and opt in when starting the dev server.
-
-```sh
-pnpm exec wrangler login
-SEISAN_REMOTE_BINDINGS=1 pnpm run dev
-```
-
-The Worker, Durable Objects, and KV still run locally. Calls through the `AI` binding use Cloudflare because `wrangler.jsonc` marks it `remote: true`.
+`pnpm run api -- <command>` targets localhost by default; `--env=dev` and `--env=production` target
+the deployed sites. Dev and remote admin requests fetch a Cloudflare Access token per concrete
+request URL (different paths can belong to different Access applications). If `cloudflared` has no
+cached login for that application, run `cloudflared access login <request-url>` first.
 
 ## Local Dev Server For Live API Probes
 
-Use this workflow for live local API reproduction, verification, red-team probing, and other tasks that need a fresh local Worker state. Do not run probes against production.
+Use this when a task needs a fresh local Worker state (reproductions, verification, probing). Never
+probe production.
 
-Record baseline facts before changing local Worker state:
-
-```sh
-git rev-parse HEAD
-date '+%Y-%m-%d %H:%M:%S %Z'
-git status --short
-```
-
-Back up local Worker state before starting the dev server:
-
-1. If `.wrangler/state` exists, move it to `.wrangler/state-backup-<YYYYMMDD-HHMMSS>`.
-2. If that backup path already exists, choose a unique timestamped suffix.
-3. Do not delete the user's original state.
-4. Ensure the run starts with no `.wrangler/state` directory.
-
-Keep the backup path in your notes so cleanup can restore it exactly.
-
-Start the server from the repo root:
-
-```sh
-pnpm run dev
-```
-
-Keep the exact command session ID. Wait until this endpoint returns `200` before making other API calls:
-
-```text
-http://localhost:5173/api/ping
-```
-
-Make live API calls only against:
-
-- `http://localhost:5173`
-- `http://127.0.0.1:5173`
-
-Capture method, endpoint, status, and relevant response bodies for any evidence or verification notes.
-
-Always run cleanup before finishing, even if probing or verification fails:
-
-1. Stop the exact `pnpm run dev` session you started, normally by sending `Ctrl-C`.
-2. Move or remove the generated `.wrangler/state` from this run.
-3. Move the saved `.wrangler/state-backup-<timestamp>` back to `.wrangler/state` if a backup exists.
-4. Verify the final state with `git status --short`.
-
-If cleanup fails, do not continue silently. Report the exact backup path and current `.wrangler/state` path.
-
-### Remote Bindings
-
-If an endpoint backed by a remote binding returns `500`, check the dev server logs for this message and restart with `SEISAN_REMOTE_BINDINGS=1 pnpm run dev`.
-
-```text
-Binding <BINDING_NAME> needs to be run remotely
-```
-
-Live Workers AI calls are billed to the logged-in Cloudflare account. Use only test data.
-
-## Editing Conventions
-
-- Prefer small, scoped changes.
-- Use structured parsers and APIs where available rather than ad hoc string handling.
-- Keep TypeScript types precise; avoid weakening shared API or project types to `any`.
-- Do not revert unrelated local changes.
-- Use Prettier for formatting.
+1. Record `git rev-parse HEAD`, the current time, and `git status --short`.
+2. If `.wrangler/state` exists, move it to a unique `.wrangler/state-backup-<YYYYMMDD-HHMMSS>` and
+   note the path. Never delete the user's state.
+3. Start `pnpm run dev` from the repo root and keep its session ID. Wait for
+   `http://localhost:5173/api/ping` to return `200`.
+4. Call only `localhost:5173` or `127.0.0.1:5173`. Capture method, endpoint, status, and relevant
+   bodies.
+5. **Always clean up, even on failure:** stop that exact dev session, move away the generated
+   `.wrangler/state`, restore the backup to `.wrangler/state`, and check `git status --short`. If
+   cleanup fails, report the backup path and current state path.

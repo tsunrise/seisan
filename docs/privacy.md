@@ -29,7 +29,7 @@ Policy anchor: [#what-seisan-collects](../privacy_policy.md#what-seisan-collects
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Account data: email, hashed login codes, sessions.                        | `worker/routes/login.ts`; `worker/do/LoginAttemptStore.ts`; `worker/auth.ts`; `worker/crypto.ts`.                                                                                                                                                                             |
 | API keys store metadata and a hash; the secret is shown once.             | `worker/apiKey.ts`; `worker/do/UserAPIKeysStore.ts`; `src/account/apiKeys/CreateApiKeyDialog.tsx`.                                                                                                                                                                            |
-| Project, member, and record fields, including group credits.              | `worker/project.ts`; `src/components/memberConfig/memberConfigDraft.ts`; `docs/project-model.md`.                                                                                                                                                                             |
+| Project, member, and record fields, including group credits.              | `worker/project.ts`; `src/components/memberConfig/memberConfigDraft.ts`; `worker/do/ProjectStore.ts`.                                                                                                                                                                         |
 | Expense names go to Workers AI for category suggestions.                  | `worker/routes/categories.ts`; `worker/category/clef.ts`; `src/project/composer/useExpenseCategoryClassification.ts`. `vite.config.ts` requires opt-in to route local dev requests to Workers AI.                                                                             |
 | Turnstile on login; email domains checked with Cloudflare DNS.            | `src/components/Turnstile.tsx`; `worker/turnstile.ts`; `worker/emailDomainValidation.ts`.                                                                                                                                                                                     |
 | Suggestions need a bot-checked browser, not the API.                      | `worker/routes/categories.ts` (`requireSameOrigin`, `requireSessionAuth`); Precursor Rule in `docs/category-classification.md`.                                                                                                                                               |
@@ -51,9 +51,9 @@ Policy anchor: [#who-can-see-your-information](../privacy_policy.md#who-can-see-
 | Claim                                                                        | Evidence                                                                                       |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Signed-in visitors of public projects also see member emails and details.    | `worker/routes/project.ts`; `worker/project.ts`.                                               |
-| Restricted projects: owner, linked members, and allowed emails only.         | `worker/routes/project.ts` (authorization middleware); `docs/project-model.md`.                |
+| Restricted projects: owner, linked members, and allowed emails only.         | `worker/routes/project.ts` (authorization middleware); `worker/do/ProjectStore.ts`.            |
 | Cloudflare is the only service provider; login codes go to the user's inbox. | `wrangler.jsonc`; `worker/email.ts`; Precursor bot detection is Cloudflare zone configuration. |
-| The operator may access data to run the service. _operator_                  | `worker/routes/admin.ts`; `docs/auth.md`.                                                      |
+| The operator may access data to run the service. _operator_                  | `worker/routes/admin.ts`; `docs/backend.md`.                                                   |
 
 ### Cookies and browser storage
 
@@ -75,7 +75,7 @@ Policy anchor: [#how-long-information-is-kept](../privacy_policy.md#how-long-inf
 | Login codes expire after 10 minutes; sessions after 30 days.          | `worker/constants.ts`; `worker/do/LoginAttemptStore.ts`. |
 | Expired or revoked API keys stop working.                             | `worker/apiKey.ts`.                                      |
 | Rate-limit counters reset within a minute.                            | `wrangler.jsonc` `ratelimits` (every `period` is 60).    |
-| Projects have no automatic expiry; deleted records leave a tombstone. | `worker/do/ProjectStore.ts`; `docs/project-model.md`.    |
+| Projects have no automatic expiry; deleted records leave a tombstone. | `worker/do/ProjectStore.ts`.                             |
 
 ### Your choices and requests
 
@@ -90,9 +90,9 @@ Policy anchor: [#your-choices-and-requests](../privacy_policy.md#your-choices-an
 
 Policy anchor: [#security-and-data-location](../privacy_policy.md#security-and-data-location)
 
-| Claim                                                              | Evidence                                                                                                 |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Hashed codes and keys, secure cookies, access checks, rate limits. | `worker/crypto.ts`; `worker/auth.ts`; `worker/limits.ts`; `worker/routes/categories.ts`; `docs/auth.md`. |
+| Claim                                                              | Evidence                                                                                                    |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Hashed codes and keys, secure cookies, access checks, rate limits. | `worker/crypto.ts`; `worker/auth.ts`; `worker/limits.ts`; `worker/routes/categories.ts`; `docs/backend.md`. |
 
 ### Children
 

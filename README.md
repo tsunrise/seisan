@@ -16,7 +16,7 @@ pnpm test
 pnpm run build
 ```
 
-Copy `.dev.vars.example` to `.dev.vars` for local development secrets. `pnpm run dev` starts without a Cloudflare account. For live AI category suggestions, run `pnpm exec wrangler login` and then `SEISAN_REMOTE_BINDINGS=1 pnpm run dev`. See [Development Workflow](docs/development.md#cloudflare-resources).
+Copy `.dev.vars.example` to `.dev.vars` for local development secrets. `pnpm run dev` starts without a Cloudflare account. For live AI category suggestions, run `pnpm exec wrangler login` and then `SEISAN_REMOTE_BINDINGS=1 pnpm run dev`. See [Category Classification](docs/category-classification.md#testing).
 
 ## Structure
 
@@ -25,7 +25,7 @@ Copy `.dev.vars.example` to `.dev.vars` for local development secrets. `pnpm run
 - `src/`: React frontend built with React Router and Material UI.
 - `scripts/`: Node API client and maintenance scripts.
 - `test/`: Worker-runtime Vitest tests.
-- `docs/`: implementation notes for each area.
+- `docs/`: agent guidance: code map, rules, design rationale, and runbooks.
 
 ## Self-Deployment
 

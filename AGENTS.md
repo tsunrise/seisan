@@ -16,23 +16,17 @@ Core areas:
 
 ## Docs
 
-When working on an area covered by a Markdown file in `docs/`, read the relevant doc before changing that area. If the implementation change affects documented behavior, storage, bindings, deployment details, or public API contracts, update the corresponding doc in the same change.
+Docs hold only what code cannot tell you: design rationale, do/don't rules, operational steps, and a high-level map. Read code for mechanics. Read the relevant doc before changing an area, and update it in the same change when a rule, decision, or procedure it states changes. Do not add docs that restate code.
 
-| Title                             | Read For                                                                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `docs/development.md`             | Commands, local configuration, build notes, clean local dev-server workflow, Wrangler state backup/restore, and editing conventions. |
-| `docs/category-classification.md` | Category classification routes, category config document, clef-flash classifier, CLI commands, seed script, and tests.               |
-| `docs/global-config.md`           | GlobalConfig keys, value codecs, DO/KV ownership, publication behavior, adding new keys, and focused tests.                          |
-| `docs/api-serving.md`             | Worker API serving, Hono app composition, route middleware, validation, bindings, background work, and OpenAPI.                      |
-| `docs/auth.md`                    | Browser sessions, API keys, Turnstile, verifier storage, auth bindings, route split, and OpenAPI auth documentation.                 |
-| `docs/worker-code-style.md`       | Worker route/helper style, zod schema rules, domain result unions, constants, crypto, errors, and background work.                   |
-| `docs/durable-objects.md`         | Durable Object ownership, SQLite storage, transactions, SQL migrations, alarms, summary sync, and backfills.                         |
-| `docs/project-model.md`           | Project/member/record identity, balances, ACL access, public reads, and mutation invariants.                                         |
-| `docs/project-list-caching.md`    | `/api/registry`, Cache API behavior, registry summaries, and project-list invalidation strategy.                                     |
-| `docs/frontend.md`                | React implementation boundaries, API client usage, route titles, brand assets, timeline behavior, and SEO shell work.                |
-| `docs/ui-style-guide.md`          | Frontend visual system for the warm ledger-style project UI, including timeline, panel, form, and responsive rules.                  |
-| `docs/privacy.md`                 | Map from each public privacy-policy claim to the code behind it, when to update it, and release steps.                               |
-| `docs/testing.md`                 | Worker test helpers, Durable Object test patterns, frontend checks, and browser verification expectations.                           |
+| Doc                               | Read For                                                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `docs/architecture.md`            | Code map and state ownership. Start here.                                                                        |
+| `docs/backend.md`                 | Rules for `worker/`: routes, zod schemas, Durable Objects, migrations vs backfills, GlobalConfig, auth, OpenAPI. |
+| `docs/frontend.md`                | Rules for `src/`: module boundaries, API client, timeline scroll, classification cost, calculator, SEO.          |
+| `docs/ui-style-guide.md`          | Visual design intent and anti-patterns for any visible UI change.                                                |
+| `docs/category-classification.md` | Why classification is browser-only (Precursor edge config), operations runbook, and live testing.                |
+| `docs/development.md`             | Browser verification, local config, CLI against deployed environments, and the clean live-probe workflow.        |
+| `docs/privacy.md`                 | Map from each public privacy-policy claim to the code behind it, and release steps.                              |
 
 ## Privacy Change Rule
 
@@ -42,7 +36,7 @@ Negative privacy assertions require broad evidence. For example, “no analytics
 
 ## Commands
 
-Use `pnpm`. See `docs/development.md` for the full command list and for the workflow to run a clean local Seisan dev server while restoring the user's original Wrangler state afterward.
+Use `pnpm`. Commands are in `package.json`. See `docs/development.md` for the workflow to run a clean local Seisan dev server while restoring the user's original Wrangler state afterward.
 
 For small changes, run the narrowest relevant typecheck plus tests that cover the changed behavior. Before broader handoff, prefer:
 
